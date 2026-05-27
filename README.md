@@ -6,6 +6,156 @@
 [![Twilio](https://img.shields.io/badge/Twilio-TURN%2FSTUN-red.svg?style=flat-square)](https://www.twilio.com/)
 [![License](https://img.shields.io/badge/License-MIT-brightgreen.svg?style=flat-square)](LICENSE)
 
+[English](#english) | [Tiếng Việt](#tiếng-việt)
+
+---
+
+<a name="english"></a>
+## English
+
+A real-time, ultra-low latency video streaming system using **WebRTC P2P** technology. It supports live streaming from a mobile phone camera directly to a PC or integration as a Browser Source in **OBS Studio**.
+
+The project is optimized for cross-network connectivity by integrating the **Twilio STUN/TURN** service and using **Socket.io** as the signaling channel.
+
+---
+
+### 💡 Recommended Repository Names (GitHub)
+Here are some suitable repo names to publish on GitHub:
+1. **`low-latency-mobile-obs-stream`** (Recommended - clear and technically accurate)
+2. **`webrtc-mobile-to-pc-stream`** (Clear about the technology and purpose)
+3. **`p2p-webrtc-streamer`** (Concise, emphasizing the P2P protocol)
+4. **`mobile-obs-webrtc-link`** (Focuses on connecting mobile to OBS)
+
+---
+
+### ✨ Key Features
+- ⚡ **Ultra-Low Latency:** Under 1 second (<500ms in ideal conditions) thanks to WebRTC peer-to-peer (P2P) direct connections.
+- 📶 **Cross-Network Connection (NAT Traversal):** Uses **Twilio's STUN/TURN** dynamic API to perform NAT hole punching, ensuring stable connections even when the broadcaster (Mobile) and receiver (PC/OBS) are on different networks (e.g., 4G/5G and home Wi-Fi).
+- 📲 **Premium Mobile Interface:** A modern borderless broadcasting UI supporting a quick camera switcher and a sleek glassmorphism effect.
+- 🖥️ **Perfect OBS Integration:** Includes a background-free transparent viewer page (`obs.html`) to import directly as a Browser Source in OBS Studio.
+- ⚙️ **Minimal Signaling Server:** A lightweight Node.js server using Express and Socket.io, easily deployable on Cloud services like Render, Heroku, Railway, or VPS.
+
+---
+
+### 🛠️ Architecture & Workflow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Mobile as Mobile (Broadcaster)
+    participant Server as Signaling Server (Node.js)
+    actor PC as PC/OBS (Viewer)
+    
+    PC->>Server: Connect Socket.io (Register as Viewer)
+    Mobile->>Server: Connect Socket.io (Register as Broadcaster)
+    Server-->>PC: Notify that Broadcaster is Online
+    PC->>Server: Request WebRTC Connection (Viewer Joined)
+    Server-->>Mobile: Forward connection request
+    
+    Note over Mobile, PC: WebRTC Negotiation Process (Signaling)
+    Mobile->>Server: Send WebRTC Offer & ICE Candidates (Fetched from Twilio TURN)
+    Server-->>PC: Forward Offer & ICE Candidates
+    PC->>Server: Send WebRTC Answer & ICE Candidates
+    Server-->>Mobile: Forward Answer
+    
+    Note over Mobile, PC: P2P Connection Established Successfully
+    Mobile-->>PC: Direct Video/Audio Stream (Latency < 1s)
+```
+
+---
+
+### 🚀 Setup & Installation
+
+#### 📋 Prerequisites
+- A computer with **Node.js** installed (Recommended: v18 or later).
+- A free **Twilio** account to retrieve Network Traversal (STUN/TURN) credentials.
+
+#### 1. Clone the project and install dependencies
+Open your terminal/command prompt in the project directory and run:
+```bash
+npm install
+```
+
+#### 2. Configure Twilio STUN/TURN Service
+To allow streaming across different networks (e.g., phone on 4G, computer on local Wi-Fi/LAN), you need to get your **Account SID** and **Auth Token** from your Twilio Console.
+
+Open `server.js` and update your credentials around lines 18 & 19:
+```javascript
+// ==========================================
+// ⚠️ IMPORTANT: ENTER YOUR TWILIO CREDENTIALS HERE
+// ==========================================
+const TWILIO_ACCOUNT_SID = 'YOUR_TWILIO_ACCOUNT_SID';
+const TWILIO_AUTH_TOKEN = 'YOUR_TWILIO_AUTH_TOKEN';
+```
+
+> [!WARNING]
+> **Important Security Warning:** Never push your Twilio private keys directly to a public GitHub repository.
+> *Recommendation:* Use Environment Variables or create a `.env` file and add it to `.gitignore` before pushing your code to GitHub.
+
+#### 3. Run Server Locally
+Start the signaling server using:
+```bash
+npm start
+```
+By default, the server runs on port `3000`. You can access it via: `http://localhost:3000`
+
+---
+
+### 💻 Detailed Usage Guide
+
+#### Step 1: Open the Broadcaster Interface on Mobile
+1. Ensure your mobile phone can access the server.
+   - If running on a local network (LAN), access it via your PC's local IP address (e.g., `http://192.168.1.X:3000/mobile.html`).
+   - If deployed on VPS or web hosting platforms (Render, Railway, etc.), access it directly using your public HTTPS link (e.g., `https://your-domain.com/mobile.html`).
+2. Allow the browser to access the **Camera & Microphone**.
+3. Use the **🔄 Switch Camera** button to toggle between the front and rear cameras.
+
+#### Step 2: Receive the Stream on PC or OBS
+
+##### Option A: View Directly on a PC Browser
+1. Access `http://localhost:3000/pc.html` (or your HTTPS domain).
+2. When the status changes to green (indicating a successful connection), you will see the live video stream from your mobile phone.
+3. *Note:* Due to browser autoplay policies, click the **Click here to UNMUTE** button to activate the audio.
+
+##### Option B: Integrate into OBS Studio
+1. In OBS Studio, under **Sources**, click `+` and add a **Browser** source.
+2. Configure the Browser Source settings:
+   - **URL:** `http://localhost:3000/obs.html` (or your server's HTTPS URL).
+   - **Width:** `1920` (or adjust according to your target resolution).
+   - **Height:** `1080`.
+   - Check the **Control audio via OBS** option if you want to manage the mobile camera's audio directly inside OBS's audio mixer.
+3. The video stream from your phone will appear cleanly in OBS without any borders.
+
+---
+
+### 📁 Directory Structure
+```text
+├── public/                 # Client-side files
+│   ├── css/
+│   │   └── style.css       # Main CSS stylesheet
+│   ├── js/
+│   │   ├── broadcaster.js  # WebRTC logic for the mobile broadcaster
+│   │   ├── viewer.js       # WebRTC logic for the PC viewer
+│   │   └── obs.js          # WebRTC logic optimized for OBS Studio
+│   ├── index.html          # Device selection landing page
+│   ├── mobile.html         # Mobile broadcasting interface
+│   ├── pc.html             # PC viewing interface
+│   └── obs.html            # OBS-optimized transparent viewing interface
+├── server.js               # Signaling Server (Express + Socket.io + Twilio client)
+├── package.json            # Project dependencies and metadata
+└── README.md               # Project documentation (This file)
+```
+
+---
+
+### 📝 License
+This project is licensed under the **MIT License**. You are free to copy, modify, distribute, and use it for both personal and commercial purposes.
+
+---
+
+<a name="tiếng-việt"></a>
+## Tiếng Việt
+
 Hệ thống truyền tải luồng video độ trễ siêu thấp (Ultra Low-Latency) thời gian thực sử dụng công nghệ **WebRTC P2P** hỗ trợ phát trực tiếp từ camera Điện thoại di động (Mobile) trực tiếp lên Máy tính (PC) hoặc tích hợp trực tiếp làm nguồn Browser Source trong phần mềm **OBS Studio**. 
 
 Dự án được tối ưu hóa kết nối xuyên mạng bằng cách tích hợp dịch vụ **Twilio STUN/TURN** và sử dụng **Socket.io** làm kênh truyền tín hiệu (Signaling).
