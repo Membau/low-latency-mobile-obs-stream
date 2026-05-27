@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Màn Hình PC - Viewer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Màn Hình Hiển Thị (PC)</h2>
+    <!-- Sử dụng thẻ Video để phát trực tiếp luồng WebRTC H.264 -->
+    <video id="remoteStream" autoplay playsinline controls muted style="width:100%; max-width:720px; border-radius:8px; background: black;"></video>
+    <br>
+    <button id="btnUnmute" style="display:none; padding:10px 20px; margin-top:10px; background-color:#ff4757; color:white; font-weight:bold; border:none; border-radius:8px; cursor:pointer;">Bấm vào đây để BẬT TIẾNG</button>
+    <p id="status">Đang chờ tín hiệu máy chủ...</p>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/viewer.js?v=8"></script>
+</body>
+</html>

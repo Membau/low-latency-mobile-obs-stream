@@ -1,0 +1,14 @@
+{
+  "name": "membau_webrtc_stream",
+  "version": "1.0.0",
+  "description": "Hệ thống WebRTC P2P Video Stream từ Mobile lên PC có độ trễ thấp",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "twilio": "^6.0.2"
+  }
+}

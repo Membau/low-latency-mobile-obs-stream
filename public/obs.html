@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>OBS Source - Viewer</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: transparent; 
+    }
+    video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain; 
+    }
+  </style>
+</head>
+<body>
+  <video id="remoteStream" autoplay playsinline muted></video>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/obs.js?v=8"></script>
+</body>
+</html>
